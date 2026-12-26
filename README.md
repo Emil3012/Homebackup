@@ -7,7 +7,7 @@
 
 * **Authors:** `emil3012`, `gemini ai`
 * **License:** GNU General Public License v3.0 (`GPLv3`)
-* **Download Binary:** Grab the latest `homebackup` Linux binary from the [Releases](https://github.com) page (or extract the full source code directly from the binary via `homebackup code > homebackup.pas`).
+* **Download v1.6 Pre-release Binary (Linux x86_64):** [Download `homebackup`](https://github.com/Emil3012/Homebackup/releases/download/v1.6/homebackup) (or extract the full source code directly from the binary via `homebackup code > homebackup.pas`).
 
 ---
 
@@ -18,7 +18,7 @@ TESTING - NOT YET FOR PRODUCTION USE !
 
 Homebackup v1.6 --- Authors: emil3012, gemini ai --- License: GPLv3
 ----------------------------------------------------------------------------------
-https://github.com
+https://github.com/Emil3012/Homebackup/releases/tag/v1.6
 
 
 INFOTEXT 1:
