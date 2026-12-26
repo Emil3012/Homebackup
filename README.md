@@ -1,28 +1,37 @@
-# Homebackup
-Homebackup is your personal backup assistent. Everything you enter is backed up.
+# Homebackup (v1.6)
 
+> **TESTING – NOT YET FOR PRODUCTION USE !**
+> We are actively looking for beta testers on Linux (x86_64). Feel free to try it out and report any issues or ideas!
+
+**Homebackup** is a lightweight, fast, dependency-free personal backup assistant for Linux written in Free Pascal. It continuously collects new and modified files from your `/home/<your-user>/` directory and saves versioned copies with millisecond timestamps—so you never lose a config file, script, or project draft again.
+
+* **Authors:** `emil3012`, `gemini ai`
+* **License:** GNU General Public License v3.0 (`GPLv3`)
+* **Download Binary:** Grab the latest `homebackup` Linux binary from the [Releases](https://github.com) page (or extract the full source code directly from the binary via `homebackup code > homebackup.pas`).
+
+---
+
+## Quick Reference & Manual
+
+```text
 TESTING - NOT YET FOR PRODUCTION USE !
 
-Interested? Want to test? The product is almost ready for production.
-I really hope for a betatester or two or three.
-Thank you very much!
-
-
-
-Homebackup v1.5 --- Authors: emil3012, gemini ai --- License: GPLv3
+Homebackup v1.6 --- Authors: emil3012, gemini ai --- License: GPLv3
 ----------------------------------------------------------------------------------
 https://github.com
 
 
 INFOTEXT 1:
 
-usage: homebackup <command>
+usage: homebackup <command> [minutes]
 
 quick call:
   homebackup help
   homebackup code
   homebackup internal
+  homebackup internal 5
   homebackup external
+  homebackup unlock
 
 
 IMPORTANT - what this tool is (and what it is NOT):
@@ -31,6 +40,7 @@ IMPORTANT - what this tool is (and what it is NOT):
   It backs up all of your personal user files, settings, configs, and inputs from your
   /home/<your-user>/ directory - including hidden dotfiles and unusual locations.
      -----> Everything you enter is backed up. <-----
+  (Tip: If you use Timeshift, exclude /home/<your-user>/homebackup in Timeshift filters.)
 
 
 DATA SECURITY WARNING:
@@ -44,15 +54,20 @@ What it does:
 
 help: shows this help screen.
 code: ejects the tool's source code to terminal. Catch with: homebackup code > homebackup.pas
+unlock: removes a stale lock folder if a previous run was interrupted abnormally.
 
-internal: copies all new or changed files from /home/<your-user>/ and subdirectories
+internal [minutes]: copies all new or changed files from /home/<your-user>/ and subdirectories
   to /home/<your-user>/homebackup.
+  Without [minutes], it runs once and exits.
+  With [minutes] (e.g. "homebackup internal 5"), it stays open in the terminal, waits the
+  given number of minutes AFTER each finished run, and repeats until you press Ctrl+C.
   Within /home/<your-user>/homebackup a complete directory tree will be erected.
   Each file will be copied to its original position.
   To keep many versions of each single file, a timestamp is added to each filename:
   example: hans_im_glück.txt  ---->  hans_im_glück_2027-03-18_16-44-12-869.txt
   This enables many versions of the same file in the same directory.
   (Symlinks, sockets, and special device files are skipped automatically.)
+  Stops safely before less than 3 GB free space remain on the target drive.
 
 excluding folders (top-level AND subfolders):
   There are folders in the home directory that should not be copied,
@@ -68,6 +83,8 @@ excluding folders (top-level AND subfolders):
 Hint: Better keep the trash.
 
 external: copies /home/<your-user>/homebackup to an external medium (USB stick, hard drive, SSD, NAS).
+  Note: Under Linux, plug in your drive and click it once in your file manager (also after a
+  reboot!) so it is mounted before running "homebackup external".
   Shows an interactive selection list of all currently mounted media.
   After choosing a medium, it automatically scans the drive for existing "/homebackup" folders
   and proposes them directly.
@@ -85,10 +102,6 @@ install:
   To install this binary system-wide, open a terminal in the folder of the binary file and run:
     sudo install -m 755 homebackup /usr/local/bin/homebackup
   Afterwards you can call "homebackup" from anywhere.
-
-Active paths for current session:
-  Source: /home/usr
-  Index:  /home/usr/homebackup
 
 
 INFOTEXT 2:
@@ -110,30 +123,29 @@ Think of your home folder as a Christmas tree with baubles hanging all over it.
 Every glowing bauble is a changed file. You need to back up these baubles. Doing it once a day won't save you.
 Doing it every minute would be much better. This is where homebackup helps you: it permanently collects all changed
 files and copies them to safety. Run homebackup as often as you want—from every minute to every hour,
-or at whatever interval suits you. Set your schedule and forget about it.
+or at whatever interval suits you. Just pass the interval in minutes and keep the terminal open.
 
-Set your schedule: enter into terminal: crontab -e
-Select nano editor with (1). Append to file being opened in nano:
-Start every minute:     * * * * * /usr/local/bin/homebackup internal >/dev/null 2>&1
-Start every 5 minutes:  */5 * * * * /usr/local/bin/homebackup internal >/dev/null 2>&1
-Start every 20 minutes: */20 * * * * /usr/local/bin/homebackup internal >/dev/null 2>&1
-Start every full hour:  0 * * * * /usr/local/bin/homebackup internal >/dev/null 2>&1
-Built-in lockfile protection ensures Linux will never start an overlapping run while a job is still active.
+Start once:             homebackup internal
+Repeat every minute:    homebackup internal 1
+Repeat every 5 minutes: homebackup internal 5
+Repeat every 20 min:    homebackup internal 20
+Repeat every hour:      homebackup internal 60
+The wait timer only starts AFTER a run finishes—so runs never overlap. Press Ctrl+C anytime to stop.
 You can continue with your work during backup.
 
 
 OK. Homebackup is now on your machine. Now what? You let it run for the first time.
-It collects all files in your home folder and writes them to /home/<your_user>/homebackup.
-/homebackup mirrors the exact same directory tree as /home/<your_user>. Every file is copied to the exact same
+It collects all files in your home folder and writes them to /home/<your-user>/homebackup.
+/homebackup mirrors the exact same directory tree as /home/<your-user>. Every file is copied to the exact same
 path it came from—the only difference is /homebackup in the copied path. Each file gets a timestamp added to its
 filename, like mytextfile_2026-11-25_13-17-53-461.txt . That is why you can store an unlimited number of versions of
 the same file inside a single directory.
 
 
 You can exclude directories or subdirectories from processing.
-By factory default (it's me), these are /home/<your_user>/homebackup and ~/.cache. And you can easily add more.
+By factory default (it's me), these are /home/<your-user>/homebackup and ~/.cache. And you can easily add more.
 
-To add  /home/<your_user>/.cargo you need to create folder /home/<your_user>/homebackup/not_copy-.cargo.
+To add  /home/<your-user>/.cargo you need to create folder /home/<your-user>/homebackup/not_copy-.cargo.
 That's all.
 Whenever you need to, you can grab all versions of a file with a single command, compare them, and pick the right one.
 Open the backup folder in a twin-panel file manager like Double Commander, Midnight Commander, or Krusader
@@ -144,7 +156,7 @@ Sounds good? There is even more:
 Got any kind of removable disk, USB stick, or external drive? Mount it.
 Create a folder named homebackup anywhere you want on this removable device.
 You will have to do this by hand for security reasons. Then you can use homebackup to copy your entire
-/home/<your_user>/homebackup tree to the external device. Nothing gets renamed. Nothing ever gets deleted.
+/home/<your-user>/homebackup tree to the external device. Nothing gets renamed. Nothing ever gets deleted.
 Time after time, you can sync your homebackup tree onto your external drive. Do it over and over again.
 New files are simply added, and nothing is ever wiped out. If you ever need a file back, inspect your backup
 tree by hand, copy the file back to its original destination, and remove the timestamp from the filename.
@@ -175,4 +187,3 @@ On my own, I would have needed a week for this and wouldn't have had the time to
 This software is compiled with Free Pascal. Total experience from the 80s to the 20s.
 
 Thank You.
-
